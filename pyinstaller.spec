@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-project_root = Path(__file__).resolve().parent
+project_root = Path(SPEC).resolve().parent
 icon_path = project_root / "app" / "resources" / "icon.ico"
 
 block_cipher = None
