@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Callable, Optional
+from typing import Callable, Optional, Set
 
 from pynput import keyboard
 
@@ -10,12 +10,17 @@ class HotKeyManager:
         self.on_hotkey = on_hotkey
         self.listener: Optional[keyboard.Listener] = None
         self._hotkey_pressed = False
+        self.pressed_keys: Set[str] = set()
 
     def start(self) -> bool:
         try:
             def on_press(key: keyboard.Key) -> None:
                 try:
-                    if self._is_hotkey_combo(key):
+                    key_name = self._get_key_name(key)
+                    if key_name:
+                        self.pressed_keys.add(key_name)
+
+                    if self._is_hotkey_combo():
                         if not self._hotkey_pressed:
                             self._hotkey_pressed = True
                             self.on_hotkey()
@@ -24,8 +29,10 @@ class HotKeyManager:
 
             def on_release(key: keyboard.Key) -> None:
                 try:
-                    if self._is_hotkey_combo(key):
-                        self._hotkey_pressed = False
+                    key_name = self._get_key_name(key)
+                    if key_name:
+                        self.pressed_keys.discard(key_name)
+                    self._hotkey_pressed = False
                 except Exception:
                     pass
 
@@ -39,14 +46,21 @@ class HotKeyManager:
         if self.listener:
             self.listener.stop()
             self.listener = None
+        self.pressed_keys.clear()
 
-    def _is_hotkey_combo(self, key: keyboard.Key) -> bool:
+    @staticmethod
+    def _get_key_name(key: keyboard.Key) -> Optional[str]:
         try:
-            current_keys = self.listener._current_keys if self.listener else set()
-            is_win_pressed = keyboard.Key.cmd in current_keys or keyboard.Key.cmd_r in current_keys
-            is_shift_pressed = keyboard.Key.shift in current_keys or keyboard.Key.shift_r in current_keys
-            is_q_pressed = key == keyboard.KeyCode.from_char("q") or key == keyboard.KeyCode.from_char("Q")
-
-            return is_win_pressed and is_shift_pressed and is_q_pressed
+            if hasattr(key, "char"):
+                return key.char.lower() if key.char else None
+            if isinstance(key, keyboard.Key):
+                name = key.name
+                if name == "cmd":
+                    return "win"
+                return name
+            return None
         except Exception:
-            return False
+            return None
+
+    def _is_hotkey_combo(self) -> bool:
+        return "win" in self.pressed_keys and "shift" in self.pressed_keys and "q" in self.pressed_keys
