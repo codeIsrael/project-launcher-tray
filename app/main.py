@@ -8,6 +8,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon, QWidget
 
 from app.config_store import ConfigStore
+from app.hotkey_manager import HotKeyManager
 from app.ide_registry import merge_detected_and_custom
 from app.project_launcher import launch_project
 from app.paths import resource_path
@@ -29,6 +30,7 @@ class AppController(QWidget):
         self.config["ides"] = merge_detected_and_custom(self.config.get("ides", []))
 
         self.project_picker_window: Optional[ProjectPickerWindow] = None
+        self.hotkey_manager = HotKeyManager(on_hotkey=self.open_project_picker)
 
         self.tray = TrayController(
             parent=self,
@@ -39,6 +41,7 @@ class AppController(QWidget):
 
         self._ensure_setup()
         self._apply_windows_autostart()
+        self._start_hotkey()
         self.tray.show()
 
     def _ensure_setup(self) -> None:
@@ -120,6 +123,8 @@ class AppController(QWidget):
             projects_root=projects_root,
             on_open_project=self._open_project_with_default_ide,
             on_open_settings=self._open_settings_from_picker,
+            config=self.config,
+            on_config_changed=self.save_config,
             parent=self,
         )
         self.project_picker_window.destroyed.connect(self._on_project_picker_destroyed)
@@ -154,9 +159,21 @@ class AppController(QWidget):
 
         self.project_picker_window.reload_projects()
 
+    def save_config(self) -> None:
+        self.config_store.save(self.config)
+
     def quit_app(self) -> None:
+        self.hotkey_manager.stop()
         self.tray.hide()
         QApplication.instance().quit()
+
+    def _start_hotkey(self) -> None:
+        if not self.hotkey_manager.start():
+            QMessageBox.warning(
+                self,
+                "Aviso",
+                "Não foi possível registrar o atalho global (Win+Shift+Q).\nVocê pode ainda abrir o app via bandeja.",
+            )
 
 
 def run() -> int:

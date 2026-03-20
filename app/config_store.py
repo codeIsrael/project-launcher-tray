@@ -23,6 +23,7 @@ def default_config() -> Dict[str, Any]:
         "default_ide_id": "",
         "auto_start": True,
         "ides": [],
+        "favorites": [],
     }
 
 
