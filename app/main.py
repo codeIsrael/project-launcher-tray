@@ -105,15 +105,30 @@ class AppController(QWidget):
             self.open_settings(force=True)
             return
 
+        if self.project_picker_window is not None:
+            try:
+                self.project_picker_window.projects_root = projects_root
+                self.project_picker_window.reload_projects()
+                self.project_picker_window.show()
+                self.project_picker_window.raise_()
+                self.project_picker_window.activateWindow()
+                return
+            except RuntimeError:
+                self.project_picker_window = None
+
         self.project_picker_window = ProjectPickerWindow(
             projects_root=projects_root,
             on_open_project=self._open_project_with_default_ide,
             on_open_settings=self._open_settings_from_picker,
             parent=self,
         )
+        self.project_picker_window.destroyed.connect(self._on_project_picker_destroyed)
         self.project_picker_window.show()
         self.project_picker_window.raise_()
         self.project_picker_window.activateWindow()
+
+    def _on_project_picker_destroyed(self) -> None:
+        self.project_picker_window = None
 
     def open_settings(self, force: bool = False) -> bool:
         dialog = SetupWindow(self.config, self)

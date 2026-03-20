@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
+from typing import Any
 from typing import Dict
 
 
@@ -20,4 +22,12 @@ def launch_project(ide: Dict[str, str], project_path: str) -> None:
     else:
         args = [argument_value]
 
-    subprocess.Popen([executable, *args], shell=False)
+    popen_kwargs: dict[str, Any] = {"shell": False}
+    if os.name == "nt":
+        startup_info = subprocess.STARTUPINFO()
+        startup_info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup_info.wShowWindow = 0
+        popen_kwargs["startupinfo"] = startup_info
+        popen_kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+
+    subprocess.Popen([executable, *args], **popen_kwargs)
