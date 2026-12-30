@@ -66,3 +66,19 @@ git push origin vX.Y.Z
 ```
 
 Para testar o build sem publicar, execute o workflow **Release** manualmente na aba Actions.
+
+## Como contribuir
+
+Encontrou um problema ou tem uma ideia? Abra uma [issue](https://github.com/codeIsrael/project-launcher-tray/issues).
+
+Para propor uma mudança no código:
+
+1. Faça um fork do repositório e crie uma branch.
+2. Altere o código e teste com `python -m app.main`.
+3. Abra um pull request explicando o que mudou e por quê.
+
+Para mudanças grandes, abra uma issue antes para combinar a ideia.
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).
