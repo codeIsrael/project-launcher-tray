@@ -11,6 +11,12 @@ MVP para Windows que roda na bandeja do sistema e abre projetos na IDE padrão.
 - Configurações reabríveis pelo menu da bandeja.
 - Opção de iniciar com o Windows.
 
+## Download
+
+Baixe o `ProjectLauncherTray-Setup.exe` na [página de releases](https://github.com/codeIsrael/project-launcher-tray/releases/latest).
+
+O instalador não tem assinatura digital, então o Windows SmartScreen pode exibir um aviso. Para conferir o arquivo, compare o hash dele com o `SHA256SUMS.txt` da release.
+
 ## Requisitos
 
 - Windows
@@ -36,6 +42,17 @@ pyinstaller --noconfirm pyinstaller.spec
 ```
 
 O arquivo final ficará em `dist/ProjectLauncherTray.exe`.
+
+## Publicar uma nova versão
+
+Crie e envie uma tag no formato `vX.Y.Z`. O GitHub Actions gera o executável e o instalador e publica a release:
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Para testar o build sem publicar, execute o workflow **Release** manualmente na aba Actions.
 
 ## Ícone customizado (opcional)
 
