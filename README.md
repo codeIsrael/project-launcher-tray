@@ -1,61 +1,68 @@
-# Project Launcher Tray (Python)
+# Project Launcher Tray
 
-MVP para Windows que roda na bandeja do sistema e abre projetos na IDE padrão.
+Abra qualquer projeto na sua IDE em poucos cliques, direto da bandeja do Windows.
 
-## Funcionalidades MVP
+O Project Launcher Tray fica ao lado do relógio e lista as pastas de projeto que você já tem. Basta clicar no ícone, escolher o projeto e ele abre na IDE, sem navegar pelo Explorador de Arquivos.
 
-- Configuração inicial: pasta padrão de projetos + IDE padrão.
-- Lista de projetos de primeiro nível (subpastas diretas).
-- Abertura do projeto selecionado na IDE padrão.
-- Permanece na bandeja após abrir projeto.
-- Configurações reabríveis pelo menu da bandeja.
-- Opção de iniciar com o Windows.
+### [⬇ Baixar o instalador para Windows](https://github.com/codeIsrael/project-launcher-tray/releases/latest/download/ProjectLauncherTray-Setup.exe)
 
-## Download
+Não é preciso ter Python instalado. Versões anteriores e notas de cada versão estão na [página de releases](https://github.com/codeIsrael/project-launcher-tray/releases).
 
-Baixe o `ProjectLauncherTray-Setup.exe` na [página de releases](https://github.com/codeIsrael/project-launcher-tray/releases/latest).
+## Recursos
 
-O instalador não tem assinatura digital, então o Windows SmartScreen pode exibir um aviso. Para conferir o arquivo, compare o hash dele com o `SHA256SUMS.txt` da release.
+- **Lista automática:** mostra todas as subpastas da sua pasta de projetos.
+- **Busca:** filtra por nome ou por tipo de projeto.
+- **Favoritos:** use Ctrl+clique para marcar um projeto com ★ e mantê-lo no topo.
+- **Novo projeto:** cria a pasta e já a deixa selecionada para abrir.
+- **Tipo de projeto:** identifica Salesforce, Python, Node, Java e .NET, com um ícone para cada um.
+- **Sua IDE:** detecta o VS Code automaticamente e aceita outras IDEs pelo executável.
+- **Início com o Windows:** opcional, pode ser desligado nas configurações.
 
-## Requisitos
+## Como usar
 
-- Windows
-- Python 3.11+
+1. Instale e abra o aplicativo.
+2. Na primeira execução, escolha a pasta onde ficam seus projetos e a IDE padrão.
+3. Clique no ícone da bandeja e dê um duplo clique no projeto que quer abrir.
 
-## Instalação
+Para mudar a pasta ou a IDE depois, clique com o botão direito no ícone e escolha **Configurações**.
+
+## Aviso do Windows na instalação
+
+O instalador não tem assinatura digital, então o SmartScreen pode exibir um aviso. Para confirmar que o arquivo é o original, compare o hash dele com o `SHA256SUMS.txt` da [release](https://github.com/codeIsrael/project-launcher-tray/releases/latest):
+
+```powershell
+Get-FileHash .\ProjectLauncherTray-Setup.exe
+```
+
+## Privacidade
+
+O aplicativo não acessa a internet nem coleta dados. As configurações ficam no seu computador, em `%APPDATA%\ProjectLauncher\config.json`.
+
+## Desenvolvimento
+
+Requer Windows e Python 3.11 ou superior. A interface usa PySide6 (Qt).
 
 ```bash
 pip install -r requirements.txt
-```
-
-## Execução
-
-```bash
 python -m app.main
 ```
 
-## Empacotar em EXE
+Para gerar o executável em `dist/ProjectLauncherTray.exe`:
 
 ```bash
 pip install pyinstaller
 pyinstaller --noconfirm pyinstaller.spec
 ```
 
-O arquivo final ficará em `dist/ProjectLauncherTray.exe`.
+Para gerar também o instalador, compile o `installer.iss` com o [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
-## Publicar uma nova versão
+### Publicar uma nova versão
 
-Crie e envie uma tag no formato `vX.Y.Z`. O GitHub Actions gera o executável e o instalador e publica a release:
+Envie uma tag no formato `vX.Y.Z`. O GitHub Actions gera o executável e o instalador e publica a release:
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 Para testar o build sem publicar, execute o workflow **Release** manualmente na aba Actions.
-
-## Ícone customizado (opcional)
-
-- Coloque o arquivo `icon.ico` em `app/resources/icon.ico`.
-- O app usa esse ícone na bandeja e no executável empacotado.
-- Se o arquivo não existir, o app usa um ícone padrão do sistema.
