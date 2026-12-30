@@ -15,12 +15,16 @@ def _vscode_candidates() -> List[str]:
     program_files = os.getenv("ProgramFiles", "")
     program_files_x86 = os.getenv("ProgramFiles(x86)", "")
 
+    cli_path = shutil.which("code") or shutil.which("code.cmd")
+
+    # Code.exe vem antes do code.cmd: scripts passam pelo cmd.exe, que interpreta
+    # caracteres como "&" no caminho do projeto.
     candidates = [
-        shutil.which("code"),
-        shutil.which("code.cmd"),
+        str(Path(cli_path).parent.parent / "Code.exe") if cli_path else None,
         rf"{local_app}\Programs\Microsoft VS Code\Code.exe" if local_app else None,
         rf"{program_files}\Microsoft VS Code\Code.exe" if program_files else None,
         rf"{program_files_x86}\Microsoft VS Code\Code.exe" if program_files_x86 else None,
+        cli_path,
     ]
 
     return [candidate for candidate in candidates if candidate]
