@@ -9,6 +9,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.project_classifier import detect_project_kind
+from app.project_creator import create_project_folder
 from app.project_scanner import list_first_level_projects
 from app.ui.project_icons import icon_for_project_kind, label_for_project_kind
 from app.ui.theme import apply_modern_dialog_theme
@@ -59,6 +61,10 @@ class ProjectPickerWindow(QDialog):
         self.reload_button = QPushButton("Atualizar")
         self.reload_button.clicked.connect(self.reload_projects)
 
+        new_project_button = QPushButton("Novo projeto")
+        new_project_button.setToolTip("Criar uma pasta de projeto na pasta base")
+        new_project_button.clicked.connect(self._create_project)
+
         cancel_button = QPushButton("Fechar")
         cancel_button.clicked.connect(self.hide)
 
@@ -68,6 +74,7 @@ class ProjectPickerWindow(QDialog):
 
         button_row = QHBoxLayout()
         button_row.addWidget(self.reload_button)
+        button_row.addWidget(new_project_button)
         button_row.addStretch()
         button_row.addWidget(cancel_button)
         button_row.addWidget(open_button)
@@ -121,6 +128,34 @@ class ProjectPickerWindow(QDialog):
 
         self.list_widget.setEnabled(True)
         self._filter_projects("")
+
+    def _create_project(self) -> None:
+        name = ""
+        while True:
+            name, accepted = QInputDialog.getText(
+                self, "Novo projeto", "Nome do projeto:", QLineEdit.EchoMode.Normal, name
+            )
+            if not accepted:
+                return
+
+            try:
+                project_path = create_project_folder(self.projects_root, name)
+                break
+            except (ValueError, OSError) as exc:
+                QMessageBox.warning(self, "Não foi possível criar o projeto", str(exc))
+
+        self.search_input.clear()
+        self.reload_projects()
+        self._select_project(project_path)
+
+    def _select_project(self, project_path: str) -> None:
+        for row in range(self.list_widget.count()):
+            item = self.list_widget.item(row)
+            if item.data(256) == project_path:
+                self.list_widget.setCurrentItem(item)
+                self.list_widget.scrollToItem(item)
+                self.list_widget.setFocus()
+                return
 
     def _filter_projects(self, search_text: str) -> None:
         self.list_widget.clear()
